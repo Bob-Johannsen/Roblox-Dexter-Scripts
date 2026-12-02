@@ -129,8 +129,15 @@ function Aim:aimAtTarget(target, camera, config)
         return
     end
 
+    -- At zero smoothing, move the full target delta with no interpolation.
+    local smoothing = math.max(config.smoothing or 0, 0)
+    if smoothing == 0 then
+        mousemoverel(delta.X, delta.Y)
+        return
+    end
+
     -- Higher smoothing values intentionally produce smaller mouse deltas.
-    local smoothingFactor = math.clamp(1 - (config.smoothing / 100), 0, 1)
+    local smoothingFactor = math.clamp(1 - (smoothing / 100), 0, 1)
     mousemoverel(
         math.clamp(delta.X * smoothingFactor, -25, 25),
         math.clamp(delta.Y * smoothingFactor, -25, 25)
