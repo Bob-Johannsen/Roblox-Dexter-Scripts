@@ -8373,9 +8373,9 @@ end)
 
 local espParts = {}
 local espPartSet = {}
-local espAdornments = setmetatable({}, {__mode = "k"})
+local espAdornments = {}
 local espQueue = {}
-local espQueued = setmetatable({}, {__mode = "k"})
+local espQueued = {}
 local espQueueIndex = 1
 local partEspTrigger = nil
 local partEspRemoveTrigger = nil
@@ -8430,16 +8430,15 @@ local function processEspQueue()
 		partEspBatchTrigger = RunService.Heartbeat:Connect(function()
 			local now = os.clock()
 			if now < nextEspBatch then return end
-			nextEspBatch = now + 0.1
+			nextEspBatch = now + 0.05
 
-			for i = 1, 32 do
+			for i = 1, 128 do
 				if espQueueIndex > #espQueue then
 					stopEspBatch()
 					return
 				end
 
 				local part = espQueue[espQueueIndex]
-				espQueue[espQueueIndex] = nil
 				espQueueIndex = espQueueIndex + 1
 				if part then
 					espQueued[part] = nil
