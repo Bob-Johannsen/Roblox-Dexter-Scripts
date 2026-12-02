@@ -8373,9 +8373,9 @@ end)
 
 local espParts = {}
 local espPartSet = {}
-local espAdornments = {}
+local espAdornments = setmetatable({}, {__mode = "k"})
 local espQueue = {}
-local espQueued = {}
+local espQueued = setmetatable({}, {__mode = "k"})
 local espQueueIndex = 1
 local partEspTrigger = nil
 local partEspRemoveTrigger = nil
@@ -8400,17 +8400,6 @@ local function removeEspAdornments(partName)
 			espAdornments[part] = nil
 		end
 	end
-
-	-- Clean up adornments created before tracking was available or left behind by a reload.
-	pcall(function()
-		for _, instance in ipairs(workspace:GetDescendants()) do
-			if instance:IsA("BoxHandleAdornment")
-				and instance.Name:sub(-5) == "_PESP"
-				and (not partName or instance.Name == partName.."_PESP") then
-				instance:Destroy()
-			end
-		end
-	end)
 end
 
 local function addPartEsp(part)
@@ -8437,8 +8426,13 @@ end
 
 local function processEspQueue()
 	if partEspBatchTrigger == nil then
+		local nextEspBatch = 0
 		partEspBatchTrigger = RunService.Heartbeat:Connect(function()
-			for i = 1, 256 do
+			local now = os.clock()
+			if now < nextEspBatch then return end
+			nextEspBatch = now + 0.1
+
+			for i = 1, 32 do
 				if espQueueIndex > #espQueue then
 					stopEspBatch()
 					return
