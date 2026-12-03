@@ -40,8 +40,8 @@ function TargetSizing:applyTargetSizing(model, root, config)
     if root.Transparency ~= targetTransparency then
         root.Transparency = targetTransparency -- If showTargetBox is true, you'll see a faint target box
     end
-    if not root.CanCollide then
-        root.CanCollide = true
+    if root.CanCollide then
+        root.CanCollide = false
     end
 end
 

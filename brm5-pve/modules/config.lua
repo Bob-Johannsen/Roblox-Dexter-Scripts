@@ -5,10 +5,10 @@ local Config = {}
 local HttpService = game:GetService("HttpService")
 
 -- CONSTANTS
-Config.RAYCAST_COOLDOWN = 0.2
+Config.RAYCAST_COOLDOWN = 0.5
 Config.MARKER_MAX_PER_STEP = 12
-Config.TARGET_SYNC_INTERVAL = 0.25
-Config.NPC_REFRESH_INTERVAL = 0.5
+Config.TARGET_SYNC_INTERVAL = 1.0
+Config.NPC_REFRESH_INTERVAL = 1.0
 Config.TARGET_BOX_SIZE = Vector3.new(9, 9, 9) -- Size of the adjusted target bounds
 Config.MAX_NPC_DETECTION_RADIUS = 3000
 Config.npcDetectionRadius = Config.MAX_NPC_DETECTION_RADIUS
