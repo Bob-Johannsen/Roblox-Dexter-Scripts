@@ -1,10 +1,29 @@
+local Players = game:GetService("Players")
+
 local Walls = {
     trackedHeads = {},
     connections = {}
 }
 
+local function isEnemyPlayerModel(model)
+    local player = Players:GetPlayerFromCharacter(model)
+    local localPlayer = Players.LocalPlayer
+    if not player or player == localPlayer or not localPlayer then
+        return false
+    end
+
+    if not localPlayer.Team or not player.Team then
+        return true
+    end
+    return player.Team ~= localPlayer.Team
+end
+
 local function isTargetModel(instance, config)
-    return instance and instance:IsA("Model") and instance.Name == config.TARGET_NAME
+    return instance and instance:IsA("Model") and isEnemyPlayerModel(instance)
+end
+
+local function getPlayerRoot(model)
+    return model and (model:FindFirstChild("HumanoidRootPart") or model:FindFirstChild("Head"))
 end
 
 -- Heads are the canonical tracked parts for both ESP coloring and aim target
@@ -76,28 +95,57 @@ function Walls:registerModel(model, config)
 end
 
 function Walls:refreshTrackedTargets(workspace, config)
-    for _, instance in ipairs(workspace:GetDescendants()) do
-        if isTargetModel(instance, config) then
-            self:registerModel(instance, config)
+    local originCharacter = Players.LocalPlayer and Players.LocalPlayer.Character
+    local originRoot = originCharacter and getPlayerRoot(originCharacter)
+    local origin = originRoot and originRoot.Position
+        or (workspace.CurrentCamera and workspace.CurrentCamera.CFrame.Position)
+
+    for head in pairs(self.trackedHeads) do
+        if not head or not head.Parent or not isEnemyPlayerModel(head.Parent) then
+            if head then
+                local box = head:FindFirstChild("Wall_Box")
+                if box then
+                    box:Destroy()
+                end
+            end
+            self.trackedHeads[head] = nil
+        end
+    end
+
+    for _, player in ipairs(Players:GetPlayers()) do
+        if player ~= Players.LocalPlayer and player.Character and isEnemyPlayerModel(player.Character) then
+            local root = getPlayerRoot(player.Character)
+            local inRange = true
+            if origin and root then
+                inRange = (root.Position - origin).Magnitude <= (config.MAX_PLAYER_DISTANCE or 3000)
+            end
+            if inRange then
+                self:registerModel(player.Character, config)
+            end
         end
     end
 end
 
 function Walls:setupListener(workspace, config)
-    table.insert(self.connections, workspace.DescendantAdded:Connect(function(instance)
-        if not isTargetModel(instance, config) then
-            return
-        end
+    local function watchPlayer(player)
+        table.insert(self.connections, player.CharacterAdded:Connect(function(character)
+            task.delay(0.25, function()
+                if not config.isUnloaded and isEnemyPlayerModel(character) then
+                    self:registerModel(character, config)
+                end
+            end)
+        end))
 
-        -- Newly spawned models often arrive before their Head exists, so a
-        -- short delay makes registration much more reliable.
-        task.delay(0.5, function()
-            if config.isUnloaded then
-                return
-            end
-            self:registerModel(instance, config)
-        end)
-    end))
+        if player.Character then
+            self:registerModel(player.Character, config)
+        end
+    end
+
+    for _, player in ipairs(Players:GetPlayers()) do
+        watchPlayer(player)
+    end
+
+    table.insert(self.connections, Players.PlayerAdded:Connect(watchPlayer))
 end
 
 function Walls:setWallEnabled(enabled, config)
@@ -130,8 +178,13 @@ function Walls:updateColors(camera, workspace, localPlayer, config)
     -- Colors are refreshed by raycasting from the camera to each tracked head.
     -- The box stays hidden for ragdolled/dead models that expose constraints.
     local cameraPosition = camera.CFrame.Position
+    local processed = 0
+    local maxPerStep = config.MAX_COLOR_TARGETS_PER_STEP or 12
     for head in pairs(self.trackedHeads) do
-        if not head or not head.Parent or not head:IsDescendantOf(workspace) then
+        if processed >= maxPerStep then
+            break
+        end
+        if not head or not head.Parent or not head:IsDescendantOf(workspace) or not isEnemyPlayerModel(head.Parent) then
             self.trackedHeads[head] = nil
         else
             local model = head.Parent
@@ -156,6 +209,7 @@ function Walls:updateColors(camera, workspace, localPlayer, config)
                     box.Visible = true
                     box.Color3 = isVisible and config.visibleColor or config.hiddenColor
                     box.Transparency = config.wallEnabled and config.BOX_TRANSPARENCY or 1
+                    processed = processed + 1
                 end
             end
         end

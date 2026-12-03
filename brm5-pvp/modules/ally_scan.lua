@@ -45,18 +45,22 @@ function AllyScan:start(duration, services, walls, config)
             return
         end
 
-        -- Allies are inferred from currently visible targets during the short
-        -- scan window, then renamed so the wall tracker ignores them.
-        for _, model in ipairs(services.Workspace:GetDescendants()) do
-            if model:IsA("Model") and model.Name == config.TARGET_NAME then
-                local head = model:FindFirstChild(config.TARGET_PART)
-                local box = head and head:FindFirstChild(config.REQUIRED_CHILD)
-                if box and box:IsA("BoxHandleAdornment") and box.Color3 == config.visibleColor then
-                    walls:untrackHead(head)
-                    model.Name = "Team"
+        -- Resolve teammates directly from the Players service. This avoids
+        -- scanning every instance in a large Overworld and never classifies NPCs.
+        local localPlayer = services.localPlayer
+        if localPlayer and localPlayer.Team then
+            for _, player in ipairs(services.Players:GetPlayers()) do
+                if player ~= localPlayer and player.Team == localPlayer.Team then
+                    local character = player.Character
+                    local head = character and character:FindFirstChild(config.TARGET_PART)
+                    if head then
+                        walls:untrackHead(head)
+                    end
                 end
             end
         end
+
+        self:stop()
     end)
 
     return true
