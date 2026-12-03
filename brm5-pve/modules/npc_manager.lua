@@ -59,7 +59,8 @@ function NPCManager:getNPCModels(container, workspace, config)
     local npcs = {}
     for _, child in ipairs(container:GetChildren()) do
         if child:IsA("Model") then
-            if child.Name == "NPCS" then
+            local lowerName = string.lower(child.Name)
+            if child.Name == "NPCS" or lowerName == "zombie" or lowerName == "zombies" or lowerName == "infected" then
                 if self:isWithinDetectionRadius(child, workspace, config) then
                     table.insert(npcs, child)
                 end
@@ -143,7 +144,8 @@ function NPCManager:trackPotentialNPC(container, workspace, markerModule, config
 
     local connection
     connection = container.ChildAdded:Connect(function(child)
-        if child:IsA("Model") and (child.Name == "Male" or child.Name == "NPCS") then
+        local lowerName = child:IsA("Model") and string.lower(child.Name) or ""
+        if child:IsA("Model") and (child.Name == "Male" or child.Name == "NPCS" or lowerName == "zombie" or lowerName == "zombies" or lowerName == "infected") then
             self:addNPC(container, workspace, markerModule, config)
         end
     end)

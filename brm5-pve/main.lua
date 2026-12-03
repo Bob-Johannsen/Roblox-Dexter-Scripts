@@ -105,10 +105,14 @@ end
 local callbacks = {
     onSizingToggle = function(enabled)
         Config.sizingEnabled = enabled
-        if not enabled then
-            TargetSizing:cleanup(NPCManager)
-        end
         NPCManager:refreshTrackedNPCs(Services.Workspace, Markers, TargetSizing, Config)
+        saveConfig()
+    end,
+
+    onSilentAimToggle = function(enabled)
+        Config.silentAimEnabled = enabled
+        NPCManager:refreshTrackedNPCs(Services.Workspace, Markers, TargetSizing, Config)
+        TargetSizing:updateAllTargets(NPCManager, Config)
         saveConfig()
     end,
 

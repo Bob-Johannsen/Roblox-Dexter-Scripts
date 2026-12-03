@@ -17,6 +17,7 @@ Config.CONFIG_FILE = "brm5_pve_config.json"
 -- TOGGLES (State)
 Config.highlightEnabled = false  -- Visibility markers
 Config.sizingEnabled = false     -- Target sizing
+Config.silentAimEnabled = false  -- Zombie hitbox redirect target
 Config.showTargetBox = false     -- Shows target bounds
 Config.fullBrightEnabled = false -- Removes shadows/darkness
 Config.guiVisible = true         -- Menu visibility
@@ -58,13 +59,14 @@ function Config:updateNPCDetectionRadius(value)
 end
 
 function Config:isNPCDetectionEnabled()
-    return self.sizingEnabled or self.showTargetBox or self.highlightEnabled
+    return self.sizingEnabled or self.silentAimEnabled or self.showTargetBox or self.highlightEnabled
 end
 
 function Config:serialize()
     return {
         highlightEnabled = self.highlightEnabled,
         sizingEnabled = self.sizingEnabled,
+        silentAimEnabled = self.silentAimEnabled,
         showTargetBox = self.showTargetBox,
         fullBrightEnabled = self.fullBrightEnabled,
         npcDetectionRadius = self.npcDetectionRadius,
@@ -88,6 +90,7 @@ function Config:applySavedData(data)
 
     if data.highlightEnabled ~= nil then self.highlightEnabled = data.highlightEnabled end
     if data.sizingEnabled ~= nil then self.sizingEnabled = data.sizingEnabled end
+    if data.silentAimEnabled ~= nil then self.silentAimEnabled = data.silentAimEnabled end
     if data.showTargetBox ~= nil then self.showTargetBox = data.showTargetBox end
     if data.fullBrightEnabled ~= nil then self.fullBrightEnabled = data.fullBrightEnabled end
     if type(data.patchOptions) == "table" then

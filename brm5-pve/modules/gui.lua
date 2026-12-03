@@ -343,6 +343,7 @@ function GUI:init(services, config, callbacks)
 
     -- COMBAT TAB
     createButton(tabCombat, "Silent 🎯", config.sizingEnabled, callbacks.onSizingToggle)
+    createButton(tabCombat, "Zombie Silent Aim", config.silentAimEnabled, callbacks.onSilentAimToggle)
     createButton(tabCombat, "Show HitBox", config.showTargetBox, callbacks.onShowTargetBoxToggle)
 
     -- VISUALS TAB
