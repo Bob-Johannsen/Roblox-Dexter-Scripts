@@ -75,24 +75,8 @@ local function isValidTargetHead(head, config)
     end
 
     local model = head.Parent
-    local player = Players:GetPlayerFromCharacter(model)
-    local localPlayer = Players.LocalPlayer
-    if not player or player == localPlayer or not localPlayer then
+    if model.Name ~= config.TARGET_NAME then
         return false
-    end
-    if localPlayer.Team and player.Team and player.Team == localPlayer.Team then
-        return false
-    end
-
-    local originCharacter = localPlayer.Character
-    local originRoot = originCharacter
-        and (originCharacter:FindFirstChild("HumanoidRootPart") or originCharacter:FindFirstChild("Head"))
-    local targetRoot = model:FindFirstChild("HumanoidRootPart") or model:FindFirstChild("Head")
-    if originRoot and targetRoot then
-        local maxDistance = config.MAX_PLAYER_DISTANCE or 3000
-        if (targetRoot.Position - originRoot.Position).Magnitude > maxDistance then
-            return false
-        end
     end
 
     local humanoid = model:FindFirstChildOfClass("Humanoid")

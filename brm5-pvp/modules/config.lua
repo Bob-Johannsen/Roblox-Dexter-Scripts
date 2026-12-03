@@ -4,6 +4,7 @@ local HttpService = game:GetService("HttpService")
 -- Centralized runtime state and persisted settings for the PVP script.
 Config.CONFIG_FILE = "brm5_pvp_config.json"
 
+Config.TARGET_NAME = "Male"
 Config.TARGET_PART = "Head"
 Config.REQUIRED_CHILD = "Wall_Box"
 Config.DEADZONE = 1.5
@@ -14,8 +15,6 @@ Config.TARGET_REFRESH_INTERVAL = 0.75
 Config.COLOR_UPDATE_INTERVAL = 0.08
 Config.MAX_FOV_RADIUS = 500
 Config.MAX_SMOOTHING = 100
-Config.MAX_PLAYER_DISTANCE = 3000
-Config.MAX_COLOR_TARGETS_PER_STEP = 12
 
 Config.guiVisible = true
 Config.isUnloaded = false
