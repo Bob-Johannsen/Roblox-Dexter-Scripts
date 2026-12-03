@@ -135,11 +135,14 @@ function Walls:updateColors(camera, workspace, localPlayer, config)
             self.trackedHeads[head] = nil
         else
             local model = head.Parent
-            if model:FindFirstChildWhichIsA("BallSocketConstraint", true) then
+            local humanoid = model:FindFirstChildOfClass("Humanoid")
+            if model:FindFirstChildWhichIsA("BallSocketConstraint", true)
+                or not humanoid or humanoid.Health <= 0 or humanoid:GetState() == Enum.HumanoidStateType.Dead then
                 local hiddenBox = head:FindFirstChild("Wall_Box")
                 if hiddenBox then
                     hiddenBox.Visible = false
                 end
+                self.trackedHeads[head] = nil
             else
                 local box = head:FindFirstChild("Wall_Box")
                 if not box then

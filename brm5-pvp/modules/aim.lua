@@ -69,6 +69,30 @@ local function getScreenCenter(camera)
     return Vector2.new(camera.ViewportSize.X / 2, camera.ViewportSize.Y / 2)
 end
 
+local function isValidTargetHead(head, config)
+    if not head or not head:IsA("BasePart") or not head.Parent then
+        return false
+    end
+
+    local model = head.Parent
+    if model.Name ~= config.TARGET_NAME then
+        return false
+    end
+
+    local humanoid = model:FindFirstChildOfClass("Humanoid")
+    if not humanoid or humanoid.Health <= 0 or humanoid:GetState() == Enum.HumanoidStateType.Dead then
+        return false
+    end
+
+    -- Ragdoll constraints can remain while the model is being downed or destroyed.
+    if model:FindFirstChildWhichIsA("BallSocketConstraint", true) then
+        return false
+    end
+
+    local box = head:FindFirstChild(config.REQUIRED_CHILD)
+    return box and box:IsA("BoxHandleAdornment") and box.Visible and box.Color3 == config.visibleColor
+end
+
 function Aim:setHoldingRightClick(isHeld)
     self.holdingRightClick = isHeld and true or false
 end
@@ -97,11 +121,10 @@ function Aim:getClosestValidHead(walls, camera, config)
     local closestTarget, minDistance = nil, math.huge
     local screenCenter = getScreenCenter(camera)
 
-    -- Visibility is derived from the Wall_Box color, so aim only locks to
-    -- targets the wall system currently considers visible.
+    -- Visibility is derived from the Wall_Box state and color, and the target
+    -- model must still be alive. This prevents stale ragdoll heads from locking.
     for head in pairs(walls.trackedHeads) do
-        local box = head and head:FindFirstChild(config.REQUIRED_CHILD)
-        if head and head.Parent and box and box:IsA("BoxHandleAdornment") and box.Color3 == config.visibleColor then
+        if isValidTargetHead(head, config) then
             local targetPosition, onScreen = camera:WorldToViewportPoint(head.Position)
             if onScreen then
                 local distanceToCenter = (Vector2.new(targetPosition.X, targetPosition.Y) - screenCenter).Magnitude
@@ -117,7 +140,7 @@ function Aim:getClosestValidHead(walls, camera, config)
 end
 
 function Aim:aimAtTarget(target, camera, config)
-    if not target or not camera or type(mousemoverel) ~= "function" then
+    if not target or not isValidTargetHead(target, config) or not camera or type(mousemoverel) ~= "function" then
         return
     end
 
