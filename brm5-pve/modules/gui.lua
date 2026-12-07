@@ -444,7 +444,7 @@ function GUI:init(services, config, callbacks)
 
     addCredit("Credits and Help", "GothamBold", 28)
     addCredit("Insert: Toggle menu panel", "Gotham", 24)
-    addCredit("Pause: Hide/show entire GUI", "Gotham", 24)
+    addCredit("RightShift: Hide/show entire GUI", "Gotham", 24)
     addCredit("Made by: HiIxX0Dexter0XxIiH", "GothamBold", 24)
     addLinkButton("GitHub", "https://github.com/HiIxX0Dexter0XxIiH/Roblox-Dexter-Scripts", Color3.fromRGB(45, 95, 160))
     addLinkButton("Reddit", "https://www.reddit.com/r/BRM5Scripts/", Color3.fromRGB(185, 75, 45))
