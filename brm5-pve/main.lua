@@ -6,7 +6,7 @@ if typeof(clear) == "function" then
     clear()
 end
 
-local MAIN_VERSION = "cache-bust-2026-03-18-01"
+local MAIN_VERSION = "cache-bust-2026-12-07-01"
 local GITHUB_BASE = "https://raw.githubusercontent.com/Bob-Johannsen/Roblox-Dexter-Scripts/main/brm5-pve/modules/"
 local CACHE_BUSTER = MAIN_VERSION .. "-" .. tostring(os.time())
 
@@ -65,6 +65,7 @@ Config:load()
 Lighting:storeOriginalSettings(Services.Lighting)
 
 local runtimeConnections = {}
+local entireGUIHidden = false
 
 local function saveConfig()
     Config:save()
@@ -91,6 +92,17 @@ local function toggleGUIVisibility()
         forceMouseLock()
     end
     return Config.guiVisible
+end
+
+local function toggleEntireGUIVisibility()
+    entireGUIHidden = not entireGUIHidden
+    GUI:setScreenGuiVisible(not entireGUIHidden)
+
+    if entireGUIHidden or not Config.guiVisible then
+        forceMouseLock()
+    else
+        syncMouseState()
+    end
 end
 
 local function disconnectRuntimeConnections()
@@ -273,5 +285,7 @@ table.insert(runtimeConnections, Services.UserInputService.InputBegan:Connect(fu
 
     if not gameProcessed and input.KeyCode == Enum.KeyCode.Insert then
         toggleGUIVisibility()
+    elseif not gameProcessed and input.KeyCode == Enum.KeyCode.Pause then
+        toggleEntireGUIVisibility()
     end
 end))

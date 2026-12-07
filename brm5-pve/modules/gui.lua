@@ -443,6 +443,8 @@ function GUI:init(services, config, callbacks)
     end
 
     addCredit("Credits and Help", "GothamBold", 28)
+    addCredit("Insert: Toggle menu panel", "Gotham", 24)
+    addCredit("Pause: Hide/show entire GUI", "Gotham", 24)
     addCredit("Made by: HiIxX0Dexter0XxIiH", "GothamBold", 24)
     addLinkButton("GitHub", "https://github.com/HiIxX0Dexter0XxIiH/Roblox-Dexter-Scripts", Color3.fromRGB(45, 95, 160))
     addLinkButton("Reddit", "https://www.reddit.com/r/BRM5Scripts/", Color3.fromRGB(185, 75, 45))
@@ -477,6 +479,20 @@ end
 function GUI:toggleVisibility()
     if self.mainFrame then
         return self:setVisibleState(not self.mainFrame.Visible)
+    end
+    return false
+end
+
+function GUI:setScreenGuiVisible(isVisible)
+    if self.screenGui then
+        self.screenGui.Enabled = isVisible
+    end
+    return isVisible
+end
+
+function GUI:toggleScreenGuiVisibility()
+    if self.screenGui then
+        return self:setScreenGuiVisible(not self.screenGui.Enabled)
     end
     return false
 end
