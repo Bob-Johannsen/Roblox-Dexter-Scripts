@@ -93,10 +93,6 @@ local function toggleGUIVisibility()
     return Config.guiVisible
 end
 
-local function toggleToggleButtonVisibility()
-    GUI:toggleToggleButtonVisibility()
-end
-
 local function disconnectRuntimeConnections()
     for _, connection in ipairs(runtimeConnections) do
         pcall(function()
@@ -193,10 +189,6 @@ local callbacks = {
         saveConfig()
     end,
 
-    onVisibilityToggle = function()
-        toggleGUIVisibility()
-    end,
-
     onUnload = function()
         if Config.isUnloaded then
             return
@@ -277,7 +269,5 @@ table.insert(runtimeConnections, Services.UserInputService.InputBegan:Connect(fu
 
     if not gameProcessed and input.KeyCode == Enum.KeyCode.Insert then
         toggleGUIVisibility()
-    elseif not gameProcessed and input.KeyCode == Enum.KeyCode.F6 then
-        toggleToggleButtonVisibility()
     end
 end))

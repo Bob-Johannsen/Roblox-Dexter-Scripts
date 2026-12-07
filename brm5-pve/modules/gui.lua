@@ -7,7 +7,6 @@ GUI.screenGui = nil
 GUI.mainFrame = nil
 GUI.modalOverlay = nil
 GUI.cursorIndicator = nil
-GUI.toggleButton = nil
 GUI.tabButtons = {}
 GUI.tabs = {}
 
@@ -75,12 +74,6 @@ local function createInfoLabel(parent, text)
     lbl.TextYAlignment = "Top"
     lbl.BackgroundTransparency = 1
     return lbl
-end
-
-local function updateToggleButtonText(button, isVisible)
-    if button then
-        button.Text = isVisible and "Hide GUI" or "Open GUI"
-    end
 end
 
 -- Creates a slider
@@ -178,28 +171,6 @@ function GUI:init(services, config, callbacks)
     local cursorStroke = Instance.new("UIStroke", cursorIndicator)
     cursorStroke.Color = Color3.fromRGB(0, 0, 0)
     cursorStroke.Thickness = 1.5
-
-    local toggleButton = Instance.new("TextButton", self.screenGui)
-    toggleButton.Name = "GuiToggleButton"
-    toggleButton.Size = UDim2.fromOffset(110, 36)
-    toggleButton.Position = UDim2.new(0, 20, 0.5, -18)
-    toggleButton.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
-    toggleButton.BorderSizePixel = 0
-    toggleButton.TextColor3 = Color3.fromRGB(255, 255, 255)
-    toggleButton.Font = "GothamBold"
-    toggleButton.TextSize = 13
-    toggleButton.ZIndex = 101
-    Instance.new("UICorner", toggleButton).CornerRadius = UDim.new(0, 8)
-    self.toggleButton = toggleButton
-    updateToggleButtonText(toggleButton, config.guiVisible)
-
-    toggleButton.MouseButton1Click:Connect(function()
-        if callbacks.onVisibilityToggle then
-            callbacks.onVisibilityToggle()
-        else
-            self:toggleVisibility()
-        end
-    end)
 
     -- Main Window Frame
     local main = Instance.new("Frame", self.screenGui)
@@ -444,7 +415,6 @@ function GUI:init(services, config, callbacks)
 
     addCredit("Credits and Help", "GothamBold", 28)
     addCredit("Insert: Toggle menu panel", "Gotham", 24)
-    addCredit("F6: Hide/show Open GUI box", "Gotham", 24)
     addCredit("Made by: HiIxX0Dexter0XxIiH", "GothamBold", 24)
     addLinkButton("GitHub", "https://github.com/HiIxX0Dexter0XxIiH/Roblox-Dexter-Scripts", Color3.fromRGB(45, 95, 160))
     addLinkButton("Reddit", "https://www.reddit.com/r/BRM5Scripts/", Color3.fromRGB(185, 75, 45))
@@ -471,7 +441,6 @@ function GUI:setVisibleState(isVisible)
     if self.cursorIndicator then
         self.cursorIndicator.Visible = isVisible
     end
-    updateToggleButtonText(self.toggleButton, isVisible)
     return isVisible
 end
 
@@ -479,20 +448,6 @@ end
 function GUI:toggleVisibility()
     if self.mainFrame then
         return self:setVisibleState(not self.mainFrame.Visible)
-    end
-    return false
-end
-
-function GUI:setToggleButtonVisible(isVisible)
-    if self.toggleButton then
-        self.toggleButton.Visible = isVisible
-    end
-    return isVisible
-end
-
-function GUI:toggleToggleButtonVisibility()
-    if self.toggleButton then
-        return self:setToggleButtonVisible(not self.toggleButton.Visible)
     end
     return false
 end
@@ -506,7 +461,6 @@ function GUI:destroy()
     self.mainFrame = nil
     self.modalOverlay = nil
     self.cursorIndicator = nil
-    self.toggleButton = nil
 end
 
 return GUI
