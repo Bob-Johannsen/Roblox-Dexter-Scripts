@@ -6,6 +6,8 @@ if typeof(clear) == "function" then
     clear()
 end
 
+print("PvE main.lua: execution started")
+
 local MAIN_VERSION = "cache-bust-2026-03-18-01"
 local GITHUB_BASE = "https://raw.githubusercontent.com/Bob-Johannsen/Roblox-Dexter-Scripts/main/brm5-pve/modules/"
 local CACHE_BUSTER = MAIN_VERSION .. "-" .. tostring(os.time())
@@ -67,6 +69,9 @@ Lighting:storeOriginalSettings(Services.Lighting)
 local runtimeConnections = {}
 
 print("PvE keybind handler loaded: 9 = Zombie Silent Aim, 0 = Silent Aim")
+
+local keyNineDown = false
+local keyZeroDown = false
 
 local function saveConfig()
     Config:save()
@@ -233,6 +238,33 @@ table.insert(runtimeConnections, Services.RunService.Heartbeat:Connect(function(
         return
     end
 
+    local textBoxFocused = Services.UserInputService:GetFocusedTextBox() ~= nil
+    if not textBoxFocused then
+        local nineDown = Services.UserInputService:IsKeyDown(Enum.KeyCode.Nine)
+            or Services.UserInputService:IsKeyDown(Enum.KeyCode.KeypadNine)
+        local zeroDown = Services.UserInputService:IsKeyDown(Enum.KeyCode.Zero)
+            or Services.UserInputService:IsKeyDown(Enum.KeyCode.KeypadZero)
+
+        if nineDown and not keyNineDown then
+            print("PvE keybind polling detected: 9")
+            keyNineDown = true
+            callbacks.onSilentAimToggle(not Config.silentAimEnabled)
+        elseif not nineDown then
+            keyNineDown = false
+        end
+
+        if zeroDown and not keyZeroDown then
+            print("PvE keybind polling detected: 0")
+            keyZeroDown = true
+            callbacks.onSizingToggle(not Config.sizingEnabled)
+        elseif not zeroDown then
+            keyZeroDown = false
+        end
+    else
+        keyNineDown = false
+        keyZeroDown = false
+    end
+
     if Config.guiVisible then
         syncMouseState()
     end
@@ -280,12 +312,14 @@ table.insert(runtimeConnections, Services.UserInputService.InputBegan:Connect(fu
         or input.KeyCode == Enum.KeyCode.KeypadZero
     ) then
         print("PvE keybind detected: 0 (KeyCode=" .. tostring(input.KeyCode) .. ")")
+        keyZeroDown = true
         callbacks.onSizingToggle(not Config.sizingEnabled)
     elseif not textBoxFocused and (
         input.KeyCode == Enum.KeyCode.Nine
         or input.KeyCode == Enum.KeyCode.KeypadNine
     ) then
         print("PvE keybind detected: 9 (KeyCode=" .. tostring(input.KeyCode) .. ")")
+        keyNineDown = true
         callbacks.onSilentAimToggle(not Config.silentAimEnabled)
     end
 end))
