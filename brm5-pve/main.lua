@@ -6,8 +6,6 @@ if typeof(clear) == "function" then
     clear()
 end
 
-print("PvE main.lua: execution started")
-
 local MAIN_VERSION = "cache-bust-2026-03-18-01"
 local GITHUB_BASE = "https://raw.githubusercontent.com/Bob-Johannsen/Roblox-Dexter-Scripts/main/brm5-pve/modules/"
 local CACHE_BUSTER = MAIN_VERSION .. "-" .. tostring(os.time())
@@ -68,8 +66,6 @@ Lighting:storeOriginalSettings(Services.Lighting)
 
 local runtimeConnections = {}
 
-print("PvE keybind handler loaded: 9 = Zombie Silent Aim, 0 = Silent Aim")
-
 local keyNineDown = false
 local keyZeroDown = false
 
@@ -114,16 +110,16 @@ local callbacks = {
         Config.sizingEnabled = enabled
         NPCManager:refreshTrackedNPCs(Services.Workspace, Markers, TargetSizing, Config)
         TargetSizing:updateAllTargets(NPCManager, Config)
+        GUI:setToggleState("sizing", enabled)
         saveConfig()
-        print("PvE Silent Aim: " .. (enabled and "Enabled" or "Disabled"))
     end,
 
     onSilentAimToggle = function(enabled)
         Config.silentAimEnabled = enabled
         NPCManager:refreshTrackedNPCs(Services.Workspace, Markers, TargetSizing, Config)
         TargetSizing:updateAllTargets(NPCManager, Config)
+        GUI:setToggleState("zombieSilentAim", enabled)
         saveConfig()
-        print("PvE Zombie Silent Aim: " .. (enabled and "Enabled" or "Disabled"))
     end,
 
     onShowTargetBoxToggle = function(enabled)
@@ -246,7 +242,6 @@ table.insert(runtimeConnections, Services.RunService.Heartbeat:Connect(function(
             or Services.UserInputService:IsKeyDown(Enum.KeyCode.KeypadZero)
 
         if nineDown and not keyNineDown then
-            print("PvE keybind polling detected: 9")
             keyNineDown = true
             callbacks.onSilentAimToggle(not Config.silentAimEnabled)
         elseif not nineDown then
@@ -254,7 +249,6 @@ table.insert(runtimeConnections, Services.RunService.Heartbeat:Connect(function(
         end
 
         if zeroDown and not keyZeroDown then
-            print("PvE keybind polling detected: 0")
             keyZeroDown = true
             callbacks.onSizingToggle(not Config.sizingEnabled)
         elseif not zeroDown then
@@ -311,14 +305,12 @@ table.insert(runtimeConnections, Services.UserInputService.InputBegan:Connect(fu
         input.KeyCode == Enum.KeyCode.Zero
         or input.KeyCode == Enum.KeyCode.KeypadZero
     ) then
-        print("PvE keybind detected: 0 (KeyCode=" .. tostring(input.KeyCode) .. ")")
         keyZeroDown = true
         callbacks.onSizingToggle(not Config.sizingEnabled)
     elseif not textBoxFocused and (
         input.KeyCode == Enum.KeyCode.Nine
         or input.KeyCode == Enum.KeyCode.KeypadNine
     ) then
-        print("PvE keybind detected: 9 (KeyCode=" .. tostring(input.KeyCode) .. ")")
         keyNineDown = true
         callbacks.onSilentAimToggle(not Config.silentAimEnabled)
     end

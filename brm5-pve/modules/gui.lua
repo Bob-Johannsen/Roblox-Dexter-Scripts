@@ -6,6 +6,7 @@ local GUI = {}
 GUI.screenGui = nil
 GUI.mainFrame = nil
 GUI.modalOverlay = nil
+GUI.toggleButtons = {}
 GUI.cursorIndicator = nil
 GUI.tabButtons = {}
 GUI.tabs = {}
@@ -29,7 +30,7 @@ local function createTab(container)
 end
 
 -- Creates a toggle button
-local function createButton(parent, text, initialActive, callback)
+local function createButton(parent, text, initialActive, callback, stateName)
     local btn = Instance.new("TextButton", parent)
     btn.Size = UDim2.new(1, -10, 0, 35)
     btn.BackgroundColor3 = initialActive and Color3.fromRGB(85, 170, 255) or Color3.fromRGB(35, 35, 35)
@@ -38,7 +39,11 @@ local function createButton(parent, text, initialActive, callback)
     btn.Font = "Gotham"
     btn.TextSize = 13
     Instance.new("UICorner", btn)
-    
+
+    if stateName then
+        GUI.toggleButtons[stateName] = btn
+    end
+
     local active = initialActive and true or false
     btn.MouseButton1Click:Connect(function()
         active = not active
@@ -313,8 +318,8 @@ function GUI:init(services, config, callbacks)
     addTabBtn("Credits and Help", tabCredits)
 
     -- COMBAT TAB
-    createButton(tabCombat, "Silent 🎯", config.sizingEnabled, callbacks.onSizingToggle)
-    createButton(tabCombat, "Zombie Silent Aim", config.silentAimEnabled, callbacks.onSilentAimToggle)
+    createButton(tabCombat, "Silent 🎯", config.sizingEnabled, callbacks.onSizingToggle, "sizing")
+    createButton(tabCombat, "Zombie Silent Aim", config.silentAimEnabled, callbacks.onSilentAimToggle, "zombieSilentAim")
     createButton(tabCombat, "Show HitBox", config.showTargetBox, callbacks.onShowTargetBoxToggle)
 
     -- VISUALS TAB
@@ -454,12 +459,23 @@ function GUI:toggleVisibility()
     return false
 end
 
+function GUI:setToggleState(stateName, active)
+    local button = self.toggleButtons[stateName]
+    if not button then
+        return
+    end
+
+    button.BackgroundColor3 = active and Color3.fromRGB(85, 170, 255) or Color3.fromRGB(35, 35, 35)
+    button.TextColor3 = active and Color3.new(0, 0, 0) or Color3.new(1, 1, 1)
+end
+
 -- Destroy GUI
 function GUI:destroy()
     if self.screenGui then
         self.screenGui:Destroy()
     end
     self.screenGui = nil
+    self.toggleButtons = {}
     self.mainFrame = nil
     self.modalOverlay = nil
     self.cursorIndicator = nil
