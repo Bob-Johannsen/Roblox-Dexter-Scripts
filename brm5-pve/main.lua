@@ -68,6 +68,8 @@ local runtimeConnections = {}
 
 local keyNineDown = false
 local keyZeroDown = false
+local keyMinusDown = false
+local keyEqualsDown = false
 
 local function saveConfig()
     Config:save()
@@ -237,26 +239,42 @@ table.insert(runtimeConnections, Services.RunService.Heartbeat:Connect(function(
     local textBoxFocused = Services.UserInputService:GetFocusedTextBox() ~= nil
     if not textBoxFocused then
         local nineDown = Services.UserInputService:IsKeyDown(Enum.KeyCode.Nine)
-            or Services.UserInputService:IsKeyDown(Enum.KeyCode.KeypadNine)
         local zeroDown = Services.UserInputService:IsKeyDown(Enum.KeyCode.Zero)
-            or Services.UserInputService:IsKeyDown(Enum.KeyCode.KeypadZero)
+        local minusDown = Services.UserInputService:IsKeyDown(Enum.KeyCode.Minus)
+        local equalsDown = Services.UserInputService:IsKeyDown(Enum.KeyCode.Equals)
 
         if nineDown and not keyNineDown then
             keyNineDown = true
-            callbacks.onSilentAimToggle(not Config.silentAimEnabled)
+            callbacks.onSilentAimToggle(false)
         elseif not nineDown then
             keyNineDown = false
         end
 
         if zeroDown and not keyZeroDown then
             keyZeroDown = true
-            callbacks.onSizingToggle(not Config.sizingEnabled)
+            callbacks.onSilentAimToggle(true)
         elseif not zeroDown then
             keyZeroDown = false
+        end
+
+        if minusDown and not keyMinusDown then
+            keyMinusDown = true
+            callbacks.onSizingToggle(false)
+        elseif not minusDown then
+            keyMinusDown = false
+        end
+
+        if equalsDown and not keyEqualsDown then
+            keyEqualsDown = true
+            callbacks.onSizingToggle(true)
+        elseif not equalsDown then
+            keyEqualsDown = false
         end
     else
         keyNineDown = false
         keyZeroDown = false
+        keyMinusDown = false
+        keyEqualsDown = false
     end
 
     if Config.guiVisible then
@@ -301,17 +319,17 @@ table.insert(runtimeConnections, Services.UserInputService.InputBegan:Connect(fu
     local textBoxFocused = Services.UserInputService:GetFocusedTextBox() ~= nil
     if not textBoxFocused and input.KeyCode == Enum.KeyCode.Insert then
         toggleGUIVisibility()
-    elseif not textBoxFocused and (
-        input.KeyCode == Enum.KeyCode.Zero
-        or input.KeyCode == Enum.KeyCode.KeypadZero
-    ) then
-        keyZeroDown = true
-        callbacks.onSizingToggle(not Config.sizingEnabled)
-    elseif not textBoxFocused and (
-        input.KeyCode == Enum.KeyCode.Nine
-        or input.KeyCode == Enum.KeyCode.KeypadNine
-    ) then
+    elseif not textBoxFocused and input.KeyCode == Enum.KeyCode.Nine then
         keyNineDown = true
-        callbacks.onSilentAimToggle(not Config.silentAimEnabled)
+        callbacks.onSilentAimToggle(false)
+    elseif not textBoxFocused and input.KeyCode == Enum.KeyCode.Zero then
+        keyZeroDown = true
+        callbacks.onSilentAimToggle(true)
+    elseif not textBoxFocused and input.KeyCode == Enum.KeyCode.Minus then
+        keyMinusDown = true
+        callbacks.onSizingToggle(false)
+    elseif not textBoxFocused and input.KeyCode == Enum.KeyCode.Equals then
+        keyEqualsDown = true
+        callbacks.onSizingToggle(true)
     end
 end))
