@@ -66,6 +66,8 @@ Lighting:storeOriginalSettings(Services.Lighting)
 
 local runtimeConnections = {}
 
+print("PvE keybind handler loaded: 9 = Zombie Silent Aim, 0 = Silent Aim")
+
 local function saveConfig()
     Config:save()
 end
@@ -271,11 +273,13 @@ table.insert(runtimeConnections, Services.UserInputService.InputBegan:Connect(fu
     end
 
     local textBoxFocused = Services.UserInputService:GetFocusedTextBox() ~= nil
-    if not gameProcessed and not textBoxFocused and input.KeyCode == Enum.KeyCode.Insert then
+    if not textBoxFocused and input.KeyCode == Enum.KeyCode.Insert then
         toggleGUIVisibility()
-    elseif not gameProcessed and not textBoxFocused and input.KeyCode == Enum.KeyCode.Zero then
+    elseif not textBoxFocused and input.KeyCode.Name == "Zero" then
+        print("PvE keybind detected: 0")
         callbacks.onSizingToggle(not Config.sizingEnabled)
-    elseif not gameProcessed and not textBoxFocused and input.KeyCode == Enum.KeyCode.Nine then
+    elseif not textBoxFocused and input.KeyCode.Name == "Nine" then
+        print("PvE keybind detected: 9")
         callbacks.onSilentAimToggle(not Config.silentAimEnabled)
     end
 end))
