@@ -270,11 +270,12 @@ table.insert(runtimeConnections, Services.UserInputService.InputBegan:Connect(fu
         return
     end
 
-    if not gameProcessed and input.KeyCode == Enum.KeyCode.Insert then
+    local textBoxFocused = Services.UserInputService:GetFocusedTextBox() ~= nil
+    if not gameProcessed and not textBoxFocused and input.KeyCode == Enum.KeyCode.Insert then
         toggleGUIVisibility()
-    elseif not gameProcessed and input.KeyCode == Enum.KeyCode.LeftBracket then
+    elseif not gameProcessed and not textBoxFocused and input.KeyCode == Enum.KeyCode.Zero then
         callbacks.onSizingToggle(not Config.sizingEnabled)
-    elseif not gameProcessed and input.KeyCode == Enum.KeyCode.RightBracket then
+    elseif not gameProcessed and not textBoxFocused and input.KeyCode == Enum.KeyCode.Nine then
         callbacks.onSilentAimToggle(not Config.silentAimEnabled)
     end
 end))
