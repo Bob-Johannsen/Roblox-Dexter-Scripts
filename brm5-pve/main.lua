@@ -106,7 +106,9 @@ local callbacks = {
     onSizingToggle = function(enabled)
         Config.sizingEnabled = enabled
         NPCManager:refreshTrackedNPCs(Services.Workspace, Markers, TargetSizing, Config)
+        TargetSizing:updateAllTargets(NPCManager, Config)
         saveConfig()
+        print("PvE Silent Aim: " .. (enabled and "Enabled" or "Disabled"))
     end,
 
     onSilentAimToggle = function(enabled)
@@ -114,6 +116,7 @@ local callbacks = {
         NPCManager:refreshTrackedNPCs(Services.Workspace, Markers, TargetSizing, Config)
         TargetSizing:updateAllTargets(NPCManager, Config)
         saveConfig()
+        print("PvE Zombie Silent Aim: " .. (enabled and "Enabled" or "Disabled"))
     end,
 
     onShowTargetBoxToggle = function(enabled)
@@ -269,6 +272,8 @@ table.insert(runtimeConnections, Services.UserInputService.InputBegan:Connect(fu
 
     if not gameProcessed and input.KeyCode == Enum.KeyCode.Insert then
         toggleGUIVisibility()
+    elseif not gameProcessed and input.KeyCode == Enum.KeyCode.LeftBracket then
+        callbacks.onSizingToggle(not Config.sizingEnabled)
     elseif not gameProcessed and input.KeyCode == Enum.KeyCode.RightBracket then
         callbacks.onSilentAimToggle(not Config.silentAimEnabled)
     end
