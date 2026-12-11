@@ -269,5 +269,7 @@ table.insert(runtimeConnections, Services.UserInputService.InputBegan:Connect(fu
 
     if not gameProcessed and input.KeyCode == Enum.KeyCode.Insert then
         toggleGUIVisibility()
+    elseif not gameProcessed and input.KeyCode == Enum.KeyCode.RightBracket then
+        callbacks.onSilentAimToggle(not Config.silentAimEnabled)
     end
 end))
