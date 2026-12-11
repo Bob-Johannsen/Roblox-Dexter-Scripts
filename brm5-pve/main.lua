@@ -275,11 +275,17 @@ table.insert(runtimeConnections, Services.UserInputService.InputBegan:Connect(fu
     local textBoxFocused = Services.UserInputService:GetFocusedTextBox() ~= nil
     if not textBoxFocused and input.KeyCode == Enum.KeyCode.Insert then
         toggleGUIVisibility()
-    elseif not textBoxFocused and input.KeyCode.Name == "Zero" then
-        print("PvE keybind detected: 0")
+    elseif not textBoxFocused and (
+        input.KeyCode == Enum.KeyCode.Zero
+        or input.KeyCode == Enum.KeyCode.KeypadZero
+    ) then
+        print("PvE keybind detected: 0 (KeyCode=" .. tostring(input.KeyCode) .. ")")
         callbacks.onSizingToggle(not Config.sizingEnabled)
-    elseif not textBoxFocused and input.KeyCode.Name == "Nine" then
-        print("PvE keybind detected: 9")
+    elseif not textBoxFocused and (
+        input.KeyCode == Enum.KeyCode.Nine
+        or input.KeyCode == Enum.KeyCode.KeypadNine
+    ) then
+        print("PvE keybind detected: 9 (KeyCode=" .. tostring(input.KeyCode) .. ")")
         callbacks.onSilentAimToggle(not Config.silentAimEnabled)
     end
 end))
