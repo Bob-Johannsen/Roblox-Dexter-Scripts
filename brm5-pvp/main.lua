@@ -45,6 +45,12 @@ local NoRecoil = loadModule("norecoil")
 local AllyScan = loadModule("ally_scan")
 local GUI = loadModule("gui")
 
+-- Unload an earlier copy first so its loops do not keep running alongside this one.
+local sharedEnv = type(getgenv) == "function" and getgenv() or _G
+if type(sharedEnv.BRM5_PVP_UNLOAD) == "function" then
+    pcall(sharedEnv.BRM5_PVP_UNLOAD)
+end
+
 Config:load()
 Lighting:storeOriginalSettings(Services.Lighting)
 
@@ -194,11 +200,11 @@ local callbacks = {
 }
 
 GUI:init(Services, Config, callbacks)
+sharedEnv.BRM5_PVP_UNLOAD = callbacks.onUnload
 syncMouseState()
 AllyScan:startRoundMonitor(Services, Walls, Config)
 
 -- Build the initial runtime state before the heartbeat loop starts.
-Walls:refreshTrackedTargets(Services.Workspace, Config)
 Walls:setupListener(Services.Workspace, Config)
 Walls:setWallEnabled(Config.wallEnabled, Config)
 if Config.patchOptions.recoil or Config.patchOptions.firemodes then
@@ -221,14 +227,17 @@ table.insert(runtimeConnections, Services.RunService.Heartbeat:Connect(function(
 
     Lighting:update(Services.Lighting, Config)
 
+    -- Target upkeep is only needed while something reads the result.
+    local needsTargets = Config.aimEnabled or Config.wallEnabled or AllyScan.active
+
     targetAccumulator = targetAccumulator + dt
-    if targetAccumulator >= Config.TARGET_REFRESH_INTERVAL then
+    if needsTargets and targetAccumulator >= Config.TARGET_REFRESH_INTERVAL then
         Walls:refreshTrackedTargets(Services.Workspace, Config)
         targetAccumulator = 0
     end
 
     colorAccumulator = colorAccumulator + dt
-    if colorAccumulator >= Config.COLOR_UPDATE_INTERVAL then
+    if needsTargets and colorAccumulator >= Config.COLOR_UPDATE_INTERVAL then
         Walls:updateColors(Services.Workspace.CurrentCamera or Services.camera, Services.Workspace, Services.localPlayer, Config)
         colorAccumulator = 0
     end

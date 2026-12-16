@@ -7,6 +7,8 @@ GUI.cursorIndicator = nil
 GUI.toggleButton = nil
 GUI.tabButtons = {}
 GUI.tabs = {}
+-- Connections to services outlive the ScreenGui, so they are tracked here.
+GUI.connections = {}
 
 local function createTab(container)
     local frame = Instance.new("ScrollingFrame", container)
@@ -135,17 +137,17 @@ local function createSlider(parent, label, initialValue, maxValue, callback, lay
         end
     end)
 
-    services.UserInputService.InputEnded:Connect(function(input)
+    table.insert(GUI.connections, services.UserInputService.InputEnded:Connect(function(input)
         if input.UserInputType == Enum.UserInputType.MouseButton1 then
             dragging = false
         end
-    end)
+    end))
 
-    services.RunService.RenderStepped:Connect(function()
+    table.insert(GUI.connections, services.RunService.RenderStepped:Connect(function()
         if dragging then
             update()
         end
-    end)
+    end))
 end
 
 function GUI:init(services, config, callbacks)
@@ -253,7 +255,7 @@ function GUI:init(services, config, callbacks)
         end
     end)
 
-    services.RunService.RenderStepped:Connect(function()
+    table.insert(self.connections, services.RunService.RenderStepped:Connect(function()
         if dragging and dragInput then
             updateDrag(dragInput)
         end
@@ -261,7 +263,7 @@ function GUI:init(services, config, callbacks)
         if self.cursorIndicator then
             self.cursorIndicator.Position = UDim2.fromOffset(playerMouse.X, playerMouse.Y)
         end
-    end)
+    end))
 
     local title = Instance.new("TextLabel", topBar)
     title.Size = UDim2.new(1, -20, 1, 0)
@@ -472,6 +474,11 @@ function GUI:toggleVisibility()
 end
 
 function GUI:destroy()
+    for _, connection in ipairs(self.connections) do
+        connection:Disconnect()
+    end
+    self.connections = {}
+
     if self.screenGui then
         self.screenGui:Destroy()
     end

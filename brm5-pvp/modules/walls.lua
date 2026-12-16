@@ -1,5 +1,8 @@
 local Walls = {
     trackedHeads = {},
+    -- Every model in the workspace that has a Head. It is kept up to date by
+    -- events so periodic work never has to walk the whole map.
+    candidates = {},
     connections = {}
 }
 
@@ -75,29 +78,43 @@ function Walls:registerModel(model, config)
     self:createBoxForHead(head, config)
 end
 
+function Walls:addCandidate(part, config)
+    if part.Name ~= config.TARGET_PART or not part:IsA("BasePart") then
+        return
+    end
+
+    local model = part.Parent
+    if not model or not model:IsA("Model") then
+        return
+    end
+
+    self.candidates[model] = true
+    self:registerModel(model, config)
+end
+
+-- Names are checked here rather than when a model is added, so a model that is
+-- renamed to the target name later is still picked up.
 function Walls:refreshTrackedTargets(workspace, config)
-    for _, instance in ipairs(workspace:GetDescendants()) do
-        if isTargetModel(instance, config) then
-            self:registerModel(instance, config)
+    for model in pairs(self.candidates) do
+        if not model:IsDescendantOf(workspace) then
+            self.candidates[model] = nil
+        else
+            self:registerModel(model, config)
         end
     end
 end
 
 function Walls:setupListener(workspace, config)
+    -- Watching for the Head covers new spawns as well as heads that stream in
+    -- after their model.
     table.insert(self.connections, workspace.DescendantAdded:Connect(function(instance)
-        if not isTargetModel(instance, config) then
-            return
-        end
-
-        -- Newly spawned models often arrive before their Head exists, so a
-        -- short delay makes registration much more reliable.
-        task.delay(0.5, function()
-            if config.isUnloaded then
-                return
-            end
-            self:registerModel(instance, config)
-        end)
+        self:addCandidate(instance, config)
     end))
+
+    -- The only full scan: it picks up models that existed before the script ran.
+    for _, instance in ipairs(workspace:GetDescendants()) do
+        self:addCandidate(instance, config)
+    end
 end
 
 function Walls:setWallEnabled(enabled, config)
@@ -169,6 +186,7 @@ function Walls:cleanup()
         end)
     end
     self.connections = {}
+    self.candidates = {}
     self:destroyAllBoxes()
 end
 

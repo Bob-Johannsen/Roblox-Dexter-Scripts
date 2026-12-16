@@ -34,6 +34,11 @@ function AllyScan:start(duration, services, walls, config)
     self.active = true
     local startedAt = tick()
 
+    -- Target upkeep is paused while Aim and Walls are off, so refresh the list
+    -- and its colors before reading them.
+    walls:refreshTrackedTargets(services.Workspace, config)
+    walls:updateColors(services.Workspace.CurrentCamera or services.camera, services.Workspace, services.localPlayer, config)
+
     self.connection = services.RunService.Heartbeat:Connect(function()
         if config.isUnloaded then
             self:stop()
@@ -47,10 +52,10 @@ function AllyScan:start(duration, services, walls, config)
 
         -- Allies are inferred from currently visible targets during the short
         -- scan window, then renamed so the wall tracker ignores them.
-        for _, model in ipairs(services.Workspace:GetDescendants()) do
-            if model:IsA("Model") and model.Name == config.TARGET_NAME then
-                local head = model:FindFirstChild(config.TARGET_PART)
-                local box = head and head:FindFirstChild(config.REQUIRED_CHILD)
+        for head in pairs(walls.trackedHeads) do
+            local model = head.Parent
+            if model and model.Name == config.TARGET_NAME then
+                local box = head:FindFirstChild(config.REQUIRED_CHILD)
                 if box and box:IsA("BoxHandleAdornment") and box.Color3 == config.visibleColor then
                     walls:untrackHead(head)
                     model.Name = "Team"
