@@ -74,6 +74,13 @@ function Walls:registerModel(model, config)
         return
     end
 
+    -- The game only shows nametags on teammates, so a nametag means ally. This
+    -- is re-checked on every refresh, so switching teams updates by itself.
+    if model:FindFirstChildWhichIsA("BillboardGui", true) then
+        self:untrackHead(head)
+        return
+    end
+
     self.trackedHeads[head] = true
     self:createBoxForHead(head, config)
 end

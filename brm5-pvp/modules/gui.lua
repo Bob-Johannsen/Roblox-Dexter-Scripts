@@ -352,7 +352,7 @@ function GUI:init(services, config, callbacks)
     createActionButton(tabCombat, "Scan Allies (3s)", Color3.fromRGB(65, 125, 85), callbacks.onScanAllies)
     createInfoLabel(
         tabCombat,
-        "At the start of each round, press U and look at your teammates for a few seconds so they get marked as allies and stop appearing on WALL and AIM.",
+        "Teammates are detected automatically from their nametags and ignored by WALL and AIM. Scan Allies is only a fallback: it marks every target in view as an ally, so use it only if no enemies are visible.",
         92
     )
 
