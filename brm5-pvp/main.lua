@@ -202,9 +202,7 @@ local callbacks = {
 GUI:init(Services, Config, callbacks)
 sharedEnv.BRM5_PVP_UNLOAD = callbacks.onUnload
 syncMouseState()
--- Teammates are detected from their nametags (see Walls:registerModel). The
--- round monitor is not started because the visibility-based scan would mark
--- enemies in view as allies.
+AllyScan:startRoundMonitor(Services, Walls, Config)
 
 -- Build the initial runtime state before the heartbeat loop starts.
 Walls:setupListener(Services.Workspace, Config)
@@ -269,6 +267,11 @@ table.insert(runtimeConnections, Services.UserInputService.InputBegan:Connect(fu
         return
     end
 
+    -- Manual ally scan remains available even though the round monitor can
+    -- trigger scans automatically.
+    if not gameProcessed and input.KeyCode == Enum.KeyCode.U then
+        AllyScan:start(Config.ALLY_SCAN_DURATION, Services, Walls, Config)
+    end
 end))
 
 table.insert(runtimeConnections, Services.UserInputService.InputEnded:Connect(function(input)
